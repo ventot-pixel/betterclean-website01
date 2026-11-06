@@ -844,6 +844,7 @@
           <span class="progress-pill" data-step="2" data-en="Date &amp; Area" data-fi="Ajankohta &amp; Alue">Ajankohta &amp; Alue</span>
           <span class="progress-pill" data-step="3" data-en="Confirm" data-fi="Vahvista">Vahvista</span>
         </div>
+        <h1 class="sr-only" data-en="Request a Quote" data-fi="Pyydä Tarjous">Pyydä Tarjous</h1>
         <div class="intent-toggle">
           <button class="intent-card active" id="bookingModeBtn" type="button" onclick="setMode('booking')" aria-pressed="true" aria-controls="bookingPanel">
             <h2 class="text-2xl font-display font-bold mb-2" style="letter-spacing: -0.03em;" data-en="Build your cleaning request" data-fi="Kokoa varauspyyntösi">Kokoa varauspyyntösi</h2>
@@ -853,7 +854,7 @@
 
         <form id="bookingPanel" novalidate onsubmit="submitBookingRequest(event)">
           <div class="step-card" id="bookingStep1">
-            <h1 class="text-4xl font-display font-extrabold mb-3" style="letter-spacing: -0.04em; color: var(--dark);" data-en="Tell us about the home you need cleaned" data-fi="Kerro kodista, johon tarvitset siivousta">Kerro kodista, johon tarvitset siivousta</h1>
+            <h2 class="text-4xl font-display font-extrabold mb-3" style="letter-spacing: -0.04em; color: var(--dark);" data-en="Tell us about the home you need cleaned" data-fi="Kerro kodista, johon tarvitset siivousta">Kerro kodista, johon tarvitset siivousta</h2>
             <p class="muted mb-8" data-en="This structured request helps us recommend the right visit length, organise the right cleaner, and reply faster with a confident next step." data-fi="Tämä jäsennelty pyyntö auttaa meitä suosittelemaan oikean käyntikeston, järjestämään sopivan siivoojan ja vastaamaan nopeammin varmemmalla seuraavalla askeleella.">Tämä jäsennelty pyyntö auttaa meitä suosittelemaan oikean käyntikeston, järjestämään sopivan siivoojan ja vastaamaan nopeammin varmemmalla seuraavalla askeleella.</p>
 
             <div class="mb-6">
@@ -1155,7 +1156,7 @@
 
         <form id="inquiryPanel" class="hidden-panel" novalidate onsubmit="submitInquiryRequest(event)">
           <div class="step-card">
-            <h1 class="text-4xl font-display font-extrabold mb-3" style="letter-spacing: -0.04em; color: var(--dark);" data-en="Tell us what you need and we will guide you" data-fi="Kerro mitä tarvitset, niin ohjaamme sinua">Kerro mitä tarvitset, niin ohjaamme sinua</h1>
+            <h2 class="text-4xl font-display font-extrabold mb-3" style="letter-spacing: -0.04em; color: var(--dark);" data-en="Tell us what you need and we will guide you" data-fi="Kerro mitä tarvitset, niin ohjaamme sinua">Kerro mitä tarvitset, niin ohjaamme sinua</h2>
             <p class="muted mb-8" data-en="This path is for customers who want advice, a call-back, a rough price range, or help choosing the right BetterClean service before committing to a booking request." data-fi="Tämä reitti on asiakkaille, jotka haluavat neuvoja, takaisinsoiton, karkean hinta-arvion tai apua oikean BetterClean-palvelun valintaan ennen sitoutumista varauspyyntöön.">Tämä reitti on asiakkaille, jotka haluavat neuvoja, takaisinsoiton, karkean hinta-arvion tai apua oikean BetterClean-palvelun valintaan ennen sitoutumista varauspyyntöön.</p>
 
             <div class="form-error-summary" id="inquiryError" role="alert" tabindex="-1" hidden></div>
@@ -1440,7 +1441,7 @@
         <p class="text-sm leading-relaxed" style="max-width: 280px;" data-en="Professional eco-friendly cleaning in Tampere. Reducing footprints, refreshing spaces." data-fi="Ammattimainen ympäristöystävällinen siivous Tampereella. Vähennämme jalanjälkiä, virkistämme tiloja.">Ammattimainen ympäristöystävällinen siivous Tampereella. Vähennämme jalanjälkiä, virkistämme tiloja.</p>
       </div>
       <div>
-        <h4 class="text-white font-display font-bold mb-4" data-en="Services" data-fi="Palvelut">Palvelut</h4>
+        <h2 class="text-white font-display font-bold mb-4" data-en="Services" data-fi="Palvelut">Palvelut</h2>
         <ul class="space-y-2 text-sm">
           <li><a href="/#services" class="hover:text-white transition-colors" data-en="Regular Home Cleaning" data-fi="Kotisiivous">Kotisiivous</a></li>
           <li><a href="/#pricing" class="hover:text-white transition-colors" data-en="Deep Cleaning" data-fi="Syväsiivous">Syväsiivous</a></li>
@@ -1453,7 +1454,7 @@
         </ul>
       </div>
       <div>
-        <h4 class="text-white font-display font-bold mb-4" data-en="Company" data-fi="Yritys">Yritys</h4>
+        <h2 class="text-white font-display font-bold mb-4" data-en="Company" data-fi="Yritys">Yritys</h2>
         <ul class="space-y-2 text-sm">
           <li><a href="/#why" class="hover:text-white transition-colors" data-en="Why BetterClean" data-fi="Miksi BetterClean">Miksi BetterClean</a></li>
           <li><a href="pricing.html" class="hover:text-white transition-colors" data-en="Pricing" data-fi="Hinnat">Hinnat</a></li>
@@ -1461,7 +1462,7 @@
         </ul>
       </div>
       <div>
-        <h4 class="text-white font-display font-bold mb-4">Tampere</h4>
+        <h2 class="text-white font-display font-bold mb-4">Tampere</h2>
         <p class="text-sm" data-en="Serving all of Tampere and surrounding areas." data-fi="Palvelemme koko Tamperetta ja lähialuetta.">Palvelemme koko Tamperetta ja lähialuetta.</p>
         <p class="text-sm mt-2"><a href="tel:+358415769236" class="hover:text-white transition-colors">+358 41 576 9236</a></p>
         <p class="text-sm"><a href="#" data-email-user="info" data-email-domain="betterclean.fi" class="hover:text-white transition-colors">info [at] betterclean.fi</a></p>
