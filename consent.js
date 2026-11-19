@@ -1,9 +1,10 @@
-/* BetterClean marketing consent + ad pixels (Meta Pixel, Google Tag).
-   GDPR: pixels load only after the visitor clicks accept. If both IDs below
+/* BetterClean analytics/marketing consent (Metricool, Meta Pixel, Google Tag).
+   GDPR: trackers load only after the visitor clicks accept. If all IDs below
    are empty, nothing loads and no banner is shown — safe to deploy as-is. */
 (function () {
   var META_PIXEL_ID = '';   // Meta Events Manager > Data sources > Pixel ID
   var GOOGLE_TAG_ID = '';   // Google Ads tag (AW-XXXXXXXXX) or GA4 (G-XXXXXXXXXX)
+  var METRICOOL_HASH = '1a941411ee6f4538c083c02221119c36';
 
   var KEY = 'bc_marketing_consent';
 
@@ -30,6 +31,17 @@
       window.gtag('js', new Date());
       window.gtag('config', GOOGLE_TAG_ID);
     }
+    if (METRICOOL_HASH) {
+      try {
+        var mc = document.createElement('script');
+        mc.async = true;
+        mc.src = 'https://tracker.metricool.com/resources/be.js';
+        mc.onload = function () {
+          if (window.beTracker) window.beTracker.t({ hash: METRICOOL_HASH });
+        };
+        document.head.appendChild(mc);
+      } catch (e) { /* analytics must never break the page */ }
+    }
   }
 
   /* Called by the quote form after a successful submission. */
@@ -41,23 +53,7 @@
     } catch (e) { /* tracking must never break the form */ }
   };
 
-  /* Metricool web analytics: cookieless (stores nothing on the device; sends
-     page URL, window size and referrer only), so it runs without consent and
-     is disclosed in privacy-policy.html. */
-  var METRICOOL_HASH = '1a941411ee6f4538c083c02221119c36';
-  if (METRICOOL_HASH) {
-    try {
-      var mc = document.createElement('script');
-      mc.async = true;
-      mc.src = 'https://tracker.metricool.com/resources/be.js';
-      mc.onload = function () {
-        if (window.beTracker) window.beTracker.t({ hash: METRICOOL_HASH });
-      };
-      document.head.appendChild(mc);
-    } catch (e) { /* analytics must never break the page */ }
-  }
-
-  if (!META_PIXEL_ID && !GOOGLE_TAG_ID) return;
+  if (!META_PIXEL_ID && !GOOGLE_TAG_ID && !METRICOOL_HASH) return;
 
   var choice = null;
   try { choice = localStorage.getItem(KEY); } catch (e) { return; }
@@ -81,8 +77,8 @@
       'gap:12px;align-items:center;justify-content:center;font-family:Inter,sans-serif;' +
       'font-size:0.9rem;line-height:1.5;box-shadow:0 -4px 16px rgba(0,0,0,0.2);';
     bar.innerHTML =
-      '<span style="max-width:560px;">Käytämme evästeitä markkinointiin ja mainonnan kohdentamiseen. ' +
-      '<span style="opacity:0.75;">We use cookies for marketing and ad targeting.</span> ' +
+      '<span style="max-width:560px;">Käytämme evästeitä ja vastaavia tekniikoita analytiikkaan ja markkinointiin. ' +
+      '<span style="opacity:0.75;">We use cookies and similar technologies for analytics and marketing.</span> ' +
       '<a href="/privacy-policy.html" style="color:#3aaa35;text-decoration:underline;">Tietosuojaseloste</a></span>' +
       '<span style="display:flex;gap:10px;">' +
       '<button id="bcConsentAccept" style="background:#3aaa35;color:#fff;border:none;border-radius:8px;' +
