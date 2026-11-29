@@ -17,6 +17,10 @@ The repository also contains tests, document/flyer generators, internal guides,
 and an `internal-tools/` application prototype. Inspect the current tree instead
 of relying on a fixed page count.
 
+Styling uses a prebuilt `tailwind.css` (Tailwind 3.4, default config), not the
+Tailwind CDN. After adding or changing Tailwind classes in any root `*.html` or
+`*.js`, run `npm run build:css` and commit the rebuilt `tailwind.css`.
+
 ## Canonical facts
 
 - `pricing.js` is the single source of truth for current numeric prices,

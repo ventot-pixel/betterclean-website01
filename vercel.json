@@ -23,6 +23,10 @@
   ],
   "rewrites": [
     {
+      "source": "/favicon.ico",
+      "destination": "/favicon-64.png"
+    },
+    {
       "source": "/yrityksille/muuttosiivous-vuokrataloille",
       "destination": "/yrityksille-muuttosiivous-vuokrataloille.html"
     }

@@ -12,3 +12,5 @@ serve.mjs
 screenshot.mjs
 package.json
 package-lock.json
+tailwind.config.js
+tailwind.input.css
