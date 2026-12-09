@@ -2,6 +2,7 @@
 // Mirrors the live betterclean.fi api/lead.js copy (tests/parity.test.js checks it stays identical).
 module.exports = {
   id: 'betterclean',
+  probeTelegram: true,
   name: 'BetterClean',
   allowedOrigins: ['https://betterclean.fi', 'https://www.betterclean.fi'],
   ownerEmail: 'info@betterclean.fi',

@@ -3,6 +3,9 @@
 // validate → CRM → owner alerts (email/Telegram/WhatsApp) → sheet log → customer auto-reply.
 // The customer is only told "we got it" after at least one owner path accepted the lead.
 const { randomUUID } = require('node:crypto');
+const {
+  isSignedProbe, probeResult, telegramHealthy, resendHealthy, webhookHealthy
+} = require('./night-watch-probe.cjs');
 
 const MAX_BODY_BYTES = 64 * 1024;
 const MAX_FIELD_LENGTH = 5000;
@@ -339,6 +342,47 @@ function getLeadRecipients(client) {
   return override.length ? override : splitEmails(client.ownerEmail);
 }
 
+function ownerSender(client) {
+  return clientEnv(client, 'LEAD_FROM') || client.leadFrom || client.name + ' Website <onboarding@resend.dev>';
+}
+
+function replySender(client) {
+  return clientEnv(client, 'REPLY_FROM') || client.replyFrom || clientEnv(client, 'LEAD_FROM') ||
+    client.leadFrom || client.name + ' <onboarding@resend.dev>';
+}
+
+async function leadHealth(client) {
+  const checks = {};
+  const env = name => clientEnv(client, name);
+  const telegramChat = env('TELEGRAM_CHAT_ID');
+  // A shared token alone does not configure Telegram for a tenant.
+  if (client.probeTelegram || telegramChat) {
+    checks.telegram = telegramHealthy(env('TELEGRAM_BOT_TOKEN'), telegramChat);
+  }
+  const recipients = getLeadRecipients(client);
+  if (recipients.length) {
+    checks.owner_email = recipients.every(email => STRICT_EMAIL.test(email)) &&
+      resendHealthy(env('RESEND_API_KEY'), ownerSender(client));
+  }
+  if (client.reply) checks.customer_reply = resendHealthy(env('RESEND_API_KEY'), replySender(client));
+  if (client.crm || env('CRM_URL') || env('CRM_SECRET')) {
+    checks.crm = webhookHealthy(env('CRM_URL'), env('CRM_SECRET'), 'crm', client.crm?.business || client.name);
+  }
+  if (env('SHEETS_WEBHOOK_URL') || env('SHEETS_WEBHOOK_SECRET')) {
+    checks.sheet = webhookHealthy(env('SHEETS_WEBHOOK_URL'), env('SHEETS_WEBHOOK_SECRET'), 'sheets');
+  }
+  if (env('CALLMEBOT_PHONE') || env('CALLMEBOT_APIKEY')) {
+    // CallMeBot exposes no non-sending check for these credentials.
+    checks.whatsapp = false;
+  }
+  if (!['telegram', 'owner_email', 'crm', 'whatsapp'].some(name => name in checks)) {
+    checks.owner_delivery = false;
+  }
+  const channels = Object.keys(checks);
+  const values = await Promise.all(Object.values(checks));
+  return Object.fromEntries(channels.map((channel, index) => [channel, values[index]]));
+}
+
 async function sendResendEmail(client, body) {
   const key = clientEnv(client, 'RESEND_API_KEY');
   if (!key) return false;
@@ -354,7 +398,7 @@ function sendOwnerEmail(payload, text, client) {
   const to = getLeadRecipients(client);
   if (!to.length) return false;
   return sendResendEmail(client, {
-    from: clientEnv(client, 'LEAD_FROM') || client.leadFrom || client.name + ' Website <onboarding@resend.dev>',
+    from: ownerSender(client),
     to,
     subject: safeSubject(payload.subject, client.name + ' website lead'),
     text
@@ -519,7 +563,7 @@ function sendCustomerAutoReply(payload, client) {
   if (!clientEnv(client, 'RESEND_API_KEY') || !allowReply(to, client)) return false;
   const reply = formatCustomerReply(payload, client);
   return sendResendEmail(client, {
-    from: clientEnv(client, 'REPLY_FROM') || client.replyFrom || clientEnv(client, 'LEAD_FROM') || client.leadFrom || client.name + ' <onboarding@resend.dev>',
+    from: replySender(client),
     to,
     subject: reply.subject,
     text: reply.text,
@@ -567,9 +611,21 @@ function createLeadHandler(clients, options = {}) {
 }
 
 async function handleLead(clients, defaultClient, req, res) {
-  const clientId = new URL(req.url || '/', 'http://local').searchParams.get('client') || defaultClient;
+  const headers = req.headers || {};
+  const routing = new URL(req.url || '/', 'http://local');
+  const clientId = routing.searchParams.get('client') || defaultClient;
   const client = Object.prototype.hasOwnProperty.call(clients, clientId) ? clients[clientId] : null;
   if (!client) return send(res, 404, { ok: false, error: 'Unknown client' });
+
+  if (req.method === 'HEAD' && headers.host) {
+    const target = new URL(routing.pathname + routing.search, 'https://' + headers.host);
+    if (isSignedProbe(req.method, target, headers['x-night-watch-signature'])) {
+      const result = probeResult(await leadHealth(client));
+      for (const [name, value] of Object.entries(result.headers)) res.setHeader(name, value);
+      res.statusCode = result.status;
+      return res.end();
+    }
+  }
 
   const cors = corsHeaders(req, client);
   if (!cors) return send(res, 403, { ok: false, error: 'Origin not allowed' });
